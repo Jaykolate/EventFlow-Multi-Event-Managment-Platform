@@ -1,0 +1,48 @@
+{% extends 'events/base.html' %}
+
+{% block content %}
+<div class="row justify-content-center" style="padding-top:40px;">
+    <div class="col-md-5 col-lg-4">
+
+        <div class="text-center mb-4">
+            <h2 style="font-family:'DM Serif Display',serif; font-size:1.7rem; font-weight:400;
+                       letter-spacing:-0.3px; margin-bottom:6px;">Welcome back</h2>
+            <p style="font-size:14px; color:var(--text-2); margin:0;">
+                Sign in to manage events and your tickets.
+            </p>
+        </div>
+
+        <div class="card" style="padding:0;">
+            <div class="card-body" style="padding:1.75rem;">
+                <form method="POST">
+                    {% csrf_token %}
+
+                    <div class="mb-3">
+                        <label class="form-label">Username</label>
+                        <input type="text" name="username" class="form-control" required
+                               placeholder="your_username" autocomplete="username">
+                    </div>
+                    <div class="mb-4">
+                        <label class="form-label">Password</label>
+                        <input type="password" name="password" class="form-control" required
+                               placeholder="••••••••" autocomplete="current-password">
+                    </div>
+
+                    <button type="submit" class="btn btn-primary w-100"
+                            style="font-size:15px; padding:0.65rem;">
+                        Sign in
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <p style="text-align:center; font-size:13px; color:var(--text-2); margin-top:18px;">
+            Don't have an account?
+            <a href="{% url 'signup' %}" style="color:var(--brand); text-decoration:none; font-weight:500;">
+                Create one
+            </a>
+        </p>
+
+    </div>
+</div>
+{% endblock %}

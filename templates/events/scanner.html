@@ -1,0 +1,90 @@
+{% extends 'events/base.html' %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6 col-lg-5">
+
+        <!-- Header -->
+        <div class="mb-4 text-center">
+            <a href="{% url 'organizer_dashboard' %}"
+               style="font-size:13px; color:var(--text-2); text-decoration:none;
+                      display:inline-flex; align-items:center; gap:4px; margin-bottom:16px;">
+                <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18"/>
+                </svg>
+                Dashboard
+            </a>
+            <h2 style="font-size:1.15rem; font-weight:600; margin-bottom:5px;">Gate scanner</h2>
+            <p style="font-size:13px; color:var(--text-2); margin:0;">
+                Point the camera at the attendee's ticket QR.
+            </p>
+        </div>
+
+        <!-- Scanner -->
+        <div class="card mb-4" style="padding:0; overflow:hidden;">
+            <div id="reader" style="width:100%;"></div>
+        </div>
+
+        <!-- Result message (hidden by default) -->
+        <div id="result-box" style="display:none; border-radius:var(--radius-md); padding:16px 20px;
+                                     border:1px solid; margin-bottom:16px;">
+            <p id="status-text" style="font-size:15px; font-weight:600; margin:0 0 4px;"></p>
+            <p id="detail-text" style="font-size:13px; margin:0;"></p>
+        </div>
+
+        <div class="text-center">
+            <a href="{% url 'organizer_dashboard' %}" class="btn btn-outline-secondary px-5">
+                Stop scanning
+            </a>
+        </div>
+
+    </div>
+</div>
+
+<script src="https://unpkg.com/html5-qrcode"></script>
+<script>
+    function onScanSuccess(decodedText) {
+        html5QrcodeScanner.clear();
+
+        fetch(`/event/checkin-api/${decodedText}/`, {
+            method: 'POST',
+            headers: {
+                'X-CSRFToken': '{{ csrf_token }}',
+                'Content-Type': 'application/json'
+            }
+        })
+        .then(r => r.json())
+        .then(data => {
+            const box    = document.getElementById('result-box');
+            const status = document.getElementById('status-text');
+            const detail = document.getElementById('detail-text');
+
+            box.style.display = 'block';
+
+            if (data.status === 'success') {
+                box.style.background      = 'var(--success-bg)';
+                box.style.borderColor     = '#bbf7d0';
+                status.style.color        = 'var(--success)';
+                status.textContent        = 'Checked in — ' + data.attendee;
+                detail.style.color        = '#166534';
+                detail.textContent        = data.event;
+            } else {
+                box.style.background      = 'var(--danger-bg)';
+                box.style.borderColor     = '#fca5a5';
+                status.style.color        = 'var(--danger)';
+                status.textContent        = 'Could not check in';
+                detail.style.color        = '#991b1b';
+                detail.textContent        = data.message;
+            }
+
+            setTimeout(() => location.reload(), 3000);
+        });
+    }
+
+    const html5QrcodeScanner = new Html5QrcodeScanner(
+        "reader",
+        { fps: 10, qrbox: { width: 260, height: 260 } }
+    );
+    html5QrcodeScanner.render(onScanSuccess);
+</script>
+{% endblock %}

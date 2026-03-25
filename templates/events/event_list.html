@@ -1,0 +1,49 @@
+{% extends 'events/base.html' %}
+{% block content %}
+
+<div class="py-4 py-lg-5 text-center">
+    <h1 class="display-6 fw-bold mb-2" style="font-family:'DM Serif Display',serif;">
+        {% if request.GET.q %}Results for "{{ request.GET.q }}"{% else %}Find your next experience{% endif %}
+    </h1>
+    <p class="text-muted small mb-0">Workshops, meetups, and social gatherings.</p>
+</div>
+
+<div class="row g-3 g-lg-4">
+    {% for event in events %}
+    <div class="col-12 col-md-6 col-lg-4">
+        <a href="{% url 'event_detail' event.pk %}" class="text-decoration-none">
+            <div class="card h-100 shadow-sm border-0">
+                {% if event.image %}
+                    <img src="{{ event.image.url }}" class="card-img-top" 
+                         style="aspect-ratio: 16/9; object-fit: cover;">
+                {% else %}
+                    <div class="bg-light d-flex align-items-center justify-content-center" style="aspect-ratio: 16/9;">
+                        <span class="text-muted small">No Image</span>
+                    </div>
+                {% endif %}
+
+                <div class="card-body p-3">
+                    <div class="d-flex justify-content-between mb-2">
+                        <span class="badge bg-primary-subtle text-primary" style="font-size: 10px;">General</span>
+                        <small class="text-muted" style="font-size: 11px;">{{ event.location|truncatechars:15 }}</small>
+                    </div>
+                    <h5 class="card-title h6 fw-bold text-dark mb-2">{{ event.title }}</h5>
+                    <p class="card-text text-muted small mb-3">{{ event.description|truncatewords:12 }}</p>
+                    
+                    <div class="pt-2 border-top d-flex justify-content-between align-items-center">
+                        <div class="small fw-bold text-dark">{{ event.date|date:"M d" }}</div>
+                        <div class="text-primary small fw-bold">View Details &rarr;</div>
+                    </div>
+                </div>
+            </div>
+        </a>
+    </div>
+    {% empty %}
+    <div class="text-center py-5">
+        <p class="text-muted">No events found matching your search.</p>
+        <a href="{% url 'event_list' %}" class="btn btn-sm btn-dark">View All</a>
+    </div>
+    {% endfor %}
+</div>
+
+{% endblock %}

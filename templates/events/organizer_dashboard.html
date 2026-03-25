@@ -1,0 +1,75 @@
+{% extends 'events/base.html' %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-5">
+    <div>
+        <h2 style="font-family:'DM Serif Display',serif; font-size:1.65rem; font-weight:400;
+                   letter-spacing:-0.3px; margin-bottom:4px;">Your hosted events</h2>
+        <p style="font-size:14px; color:var(--text-2); margin:0;">
+            Manage your events and track attendance.
+        </p>
+    </div>
+    <a href="{% url 'create_event' %}" class="btn btn-primary" style="font-size:14px;">
+        + Host new event
+    </a>
+</div>
+
+{% for event in hosted_events %}
+<div class="card mb-3" style="padding:0;">
+    <div class="card-body" style="padding:1.2rem 1.4rem;">
+        <div class="row align-items-center g-3">
+
+            <!-- Title + meta -->
+            <div class="col-md-6">
+                <h5 style="font-size:15px; font-weight:600; color:var(--text-1); margin-bottom:4px;">
+                    {{ event.title }}
+                </h5>
+                <div class="d-flex gap-3" style="font-size:13px; color:var(--text-2);">
+                    <span>{{ event.date|date:"M d, Y" }}</span>
+                    <span style="color:var(--border);">&bull;</span>
+                    <span>{{ event.location }}</span>
+                </div>
+            </div>
+
+            <!-- Ticket count -->
+            <div class="col-md-3 text-md-center">
+                <div style="background:var(--bg); border:1px solid var(--border); border-radius:var(--radius-md);
+                            padding:10px 14px; display:inline-block; text-align:center;">
+                    <p style="font-size:18px; font-weight:600; color:var(--text-1); margin:0; line-height:1;">
+                        {{ event.tickets.count }}<span style="font-size:13px; font-weight:400; color:var(--text-3);"> / {{ event.capacity }}</span>
+                    </p>
+                    <p style="font-size:11px; font-weight:600; text-transform:uppercase; letter-spacing:0.05em;
+                               color:var(--text-3); margin:3px 0 0;">Tickets sold</p>
+                </div>
+            </div>
+
+            <!-- Actions -->
+            <div class="col-md-3 text-md-end d-flex gap-2 justify-content-md-end">
+                <a href="{% url 'event_manage' event.id %}" class="btn btn-outline-secondary btn-sm">
+                    Manage
+                </a>
+                <a href="{% url 'scanner' event.id %}" class="btn btn-outline-secondary btn-sm">
+                    Scanner
+                </a>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+{% empty %}
+<div style="text-align:center; padding:64px 24px; background:var(--surface);
+            border:1px solid var(--border); border-radius:var(--radius-lg);">
+    <svg width="40" height="40" fill="none" viewBox="0 0 24 24" stroke="var(--text-3)" stroke-width="1.2" style="margin-bottom:14px;">
+        <path stroke-linecap="round" stroke-linejoin="round"
+              d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0v-7.5A2.25 2.25 0 015.25 9h13.5A2.25 2.25 0 0121 11.25v7.5"/>
+    </svg>
+    <h5 style="font-size:15px; font-weight:600; color:var(--text-1); margin-bottom:6px;">No events yet</h5>
+    <p style="font-size:13px; color:var(--text-2); margin-bottom:18px;">
+        Create your first event and start accepting registrations.
+    </p>
+    <a href="{% url 'create_event' %}" class="btn btn-primary btn-sm px-5">Host an event</a>
+</div>
+{% endfor %}
+
+{% endblock %}
